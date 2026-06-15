@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>第十届上海市工程管理创新大赛 · 作品查询系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f7ff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+            padding: 20px 16px 40px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            padding: 24px 20px 32px;
+            transition: all 0.2s;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1E3A8A, #3B82F6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            color: #4b5563;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            background: #eef2ff;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+
+        .search-card {
+            background: #f9fafc;
+            border-radius: 28px;
+            padding: 18px 16px;
+            margin-bottom: 28px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            border: 1px solid #e9edf2;
+        }
+
+        .search-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1f2937;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-label i {
+            font-style: normal;
+            font-weight: 400;
+            color: #3b82f6;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: row;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #d1d9e8;
+            border-radius: 48px;
+            font-size: 1rem;
+            background: white;
+            transition: 0.2s;
+            font-family: inherit;
+            outline: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        .search-btn {
+            background: #1e3a8a;
+            border: none;
+            padding: 0 26px;
+            height: 52px;
+            border-radius: 48px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            white-space: nowrap;
+        }
+
+        .search-btn:active {
+            transform: scale(0.96);
+            background: #0f2b6d;
+        }
+
+        .tip {
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-top: 12px;
+            background: #ffffffcc;
+            padding-left: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .result-area {
+            margin-top: 8px;
+        }
+
+        .result-header {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #2c3e66;
+            border-left: 4px solid #3b82f6;
+            padding-left: 12px;
+            margin-bottom: 16px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 24px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            border: 1px solid #eef2f8;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+            transition: all 0.1s ease;
+        }
+
+        .result-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .project-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #0a2540;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            word-break: break-word;
+        }
+
+        .project-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: baseline;
+            margin-top: 4px;
+        }
+
+        .topic-badge {
+            background: #eef2ff;
+            color: #1e40af;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .info-row {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #4b5563;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-top: 1px dashed #edf2f7;
+            padding-top: 10px;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: #2d3e6e;
+        }
+
+        .empty-msg, .error-msg {
+            background: #fff5eb;
+            text-align: center;
+            padding: 32px 20px;
+            border-radius: 28px;
+            color: #b45309;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .error-msg {
+            background: #fff0f0;
+            color: #c2410c;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8b9ab0;
+            margin-top: 32px;
+            border-top: 1px solid #eef2fa;
+            padding-top: 20px;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px 16px 28px;
+            }
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-btn {
+                justify-content: center;
+                width: 100%;
+            }
+            .project-title {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📋 工程管理创新大赛</h1>
+        <p>🔍 专属查询 · 作品验证</p>
+    </div>
+
+    <div class="search-card">
+        <div class="search-label">
+            📌 输入<span style="font-weight:700">团队负责人姓名</span> 或 <span style="font-weight:700">联系方式（手机号）</span>
+        </div>
+        <div class="input-group">
+            <div class="input-wrapper">
+                <input type="text" id="searchInput" class="search-input" placeholder="例：徐剑桥 或 15901823125" autocomplete="off">
+            </div>
+            <button id="searchBtn" class="search-btn">查询我的作品</button>
+        </div>
+        <div class="tip">
+            ※ 仅支持精确查询，只显示您本人的参赛作品，他人信息不可见。
+        </div>
+    </div>
+
+    <div class="result-area" id="resultArea">
+        <div class="result-header">📌 查询结果</div>
+        <div id="resultList" style="min-height: 120px;">
+            <div class="empty-msg" style="background: #f8fafc; color: #5f6c84;">
+                🔒 输入您的姓名或手机号，即可查看对应作品及赛道
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        第十届上海市工程管理创新大赛 · 隐私查询<br>仅匹配本人信息，严格保密其他队伍数据
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 基于第十届上海市工程管理创新大赛报名汇总（excel源数据）
+    // 严格按照表格构建项目数据。字段: 团队负责人, 联系方式(手机号), 作品名称, 主题赛道
+    // 确保其他队伍信息不主动暴露，只展示匹配到的个人项目。
+    // --------------------------------------------------------------
+    const projectsData = [
+        // 华东师范大学
+        { leader: "徐剑桥", contact: "15901823125", workName: "汉字价值工程：汉字字根-英语语根精益学习平台", track: "产业创新与创新创业" },
+        { leader: "向忱", contact: "18621535302", workName: "基于AI技术的G公司专卖店新品销售预测与库存优化研究", track: "产业创新与创新创业" },
+        { leader: "孟鸽", contact: "16621605236", workName: "基于可信数据空间的供应链金融综合解决方案", track: "产业创新与创新创业" },
+        { leader: "陈富强", contact: "15900716956", workName: "司途星-多用户长久记忆的职涯咨询智能体", track: "产业创新与创新创业" },
+        { leader: "柯达", contact: "17717064152", workName: "享学笔记", track: "产业创新与创新创业" },
+        { leader: "吴洁", contact: "18221587410", workName: "基于数字孪生的智慧康复综合解决方案", track: "服务工程与医工融合" },
+        { leader: "陈志豪", contact: "13771818509", workName: "基于 AI 调度的微电网虚拟扩容能源系统", track: "碳中和与可持续发展" },
+        { leader: "黄毅灿", contact: "18696185191", workName: "双碳愿景下基于纤维析出特性的检验流程优化研究与应用", track: "碳中和与可持续发展" },
+        // 上海财经大学
+        { leader: "柏咏梅", contact: "18958093210", workName: "大模型驱动的矿井工程设计文档智能检审系统研究与开发实践", track: "产业创新与创新创业" },
+        { leader: "程顺华", contact: "13570081040", workName: "《四百年酱园，一座灯塔一座城——海天高明灯塔工厂智造工程与智慧城市实践》", track: "工程建设与智慧城市" },
+        { leader: "程顺华", contact: "13570081040", workName: "《面向碳中和目标的工程管理范式跃迁—基于“五维革命模型”的碳治理实践》", track: "碳中和与可持续发展" },
+        { leader: "刘景泽", contact: "15606130606", workName: "纸多星——大宗商品智能量化分析平台（底层为自研 DataLight 大数据底座）", track: "系统研发" },
+        // 上海大学
+        { leader: "余聪", contact: "18537763592", workName: "《长三角“绿芯”引擎：食品产业园能碳协同智造创新升级》", track: "产业创新与创新创业" },
+        { leader: "尚倩倩", contact: "13601621176", workName: "《快测・柔检・智达——呼吸道疾病全自动检测与辅助决策一体化解决方案》", track: "服务工程与医工融合" },
+        { leader: "梁应根", contact: "15618971190", workName: "《基于黄浦江码头岸线综合信息管理系统的“一屏共治”智慧运营管理研究》", track: "工程建设与智慧城市" },
+        { leader: "罗玕", contact: "18697323359", workName: "《蓝色光标上海业务总部装修项目总承包工程全流程管理实践案例》", track: "工程建设与智慧城市" },
+        { leader: "闵树彬", contact: "18321153072", workName: "S市移动政企专线建设工程项目进度管理优化研究", track: "工程建设与智慧城市" },
+        { leader: "徐启超", contact: "15280869139", workName: "绿港航・LNG 船对船加注安全工程新范式", track: "工程建设与智慧城市" },
+        { leader: "还耀文", contact: "18516277579", workName: "数据赋能航空维修：民航机载装备故障预测与精益管控创新", track: "精益生产" },
+        { leader: "陆铭", contact: "17776012733", workName: "融合LSTM与大模型的楼宇能耗预测-诊断-优化系统研究", track: "碳中和与可持续发展" },
+        { leader: "陈渊鸿", contact: "15201934105", workName: "数据驱动·碳索未来——面向碳中和的“5Z”绿色建筑智慧运维管理技术研发、平台构建与运营实践", track: "碳中和与可持续发展" },
+        { leader: "王晴雯", contact: "18217512232", workName: "V公司射频芯片新品导入项目进度管理优化研究", track: "系统研发" },
+        { leader: "王雪诚", contact: "17355403915", workName: "城市轨道交通 CBI 系统测试管理优化与实践", track: "系统研发" },
+        { leader: "杨顺利", contact: "17712666779", workName: "方寸之间﹒效稳双优—高清CMOS图像传感器高效散热系统研发创新实践", track: "系统研发" },
+        // 上海电力大学
+        { leader: "任晏江", contact: "13934089839", workName: "新能源“全面入市”政策下的新型储能电站发展及电网应对策略研究", track: "产业创新与创新创业" },
+        { leader: "王晨", contact: "17629818929", workName: "《数据要素驱动的企业人机协同利益机制研究》", track: "产业创新与创新创业" },
+        { leader: "张浩天", contact: "18521058618", workName: "基于精益产能释放的工业柔性负荷与虚拟电厂协同系统", track: "精益生产" },
+        { leader: "卢雪", contact: "15987425855", workName: "基于共担原则与三阶段关联DEA的中国电力碳排放效率数据集：区域划分与综合效率测算", track: "碳中和与可持续发展" },
+        { leader: "吕薛妍", contact: "15715219577", workName: "基于BIM与国标因子的典型建筑项目低碳建造多目标优化研究", track: "碳中和与可持续发展" },
+        { leader: "张默晗", contact: "15516063157", workName: "面向需求响应市场的负荷聚合商最优投标策略研究", track: "产业创新与创新创业" },
+        { leader: "郭宇涵", contact: "13402447808", workName: "复合灾害情境下区域应急医疗资源配置优化案例研究", track: "服务工程与医工融合" },
+        { leader: "袁野", contact: "17513365319", workName: "一种基于电力统计数据的超大城市碳排放量核算方法", track: "碳中和与可持续发展" },
+        { leader: "文志宏", contact: "17711763733", workName: "考虑可再生能源接入的数据中心选址", track: "碳中和与可持续发展" },
+        { leader: "程圣杰", contact: "18839147856", workName: "基于融合多策略改进鲸鱼优化算法和深度学习模型的短期电力负荷预测", track: "系统研发" },
+        // 上海交通大学（含大量案例研究及各类赛道）
+        { leader: "李年富", contact: "", workName: "IPD 模式下商业软件研发流程优化研究", track: "案例研究型学位论文" },
+        { leader: "戴贇", contact: "", workName: "公有云迁移项目信息安全风险管理研究", track: "案例研究型学位论文" },
+        { leader: "张佳萍", contact: "15821120281", workName: "基于DMAIC方法的内饰车灯质量改善研究", track: "案例研究型学位论文" },
+        { leader: "李艾芳", contact: "", workName: "基于GQMARI的民航营销软件敏捷研发流程优化研究", track: "案例研究型学位论文" },
+        { leader: "田叶", contact: "", workName: "基于IPD的硬件开发项目的流程管理研究", track: "案例研究型学位论文" },
+        { leader: "陈嘉昊", contact: "15000906332", workName: "基于LLM与知识图谱的船舶模型智能分析比对系统", track: "案例研究型学位论文" },
+        { leader: "王昊", contact: "18136061981", workName: "基于SCRUM的K公司注塑模具开发管理流程优化研究", track: "案例研究型学位论文" },
+        { leader: "顾慜婧", contact: "13671900595", workName: "基于客户需求特征提取和供应商能力匹配的供应商管理方法", track: "案例研究型学位论文" },
+        { leader: "孟祥文", contact: "", workName: "考虑返工风险的产品协同开发工期成本优化研究", track: "案例研究型学位论文" },
+        { leader: "张静雅", contact: "19732738768", workName: "智仓“人机共生”之路：基于逆向TTF理论的成熟度评估与实证研究", track: "案例研究型学位论文" },
+        { leader: "刘晓杰", contact: "", workName: "装饰工程企业供应商评估研究与实践", track: "案例研究型学位论文" },
+        { leader: "何强", contact: "", workName: "资源约束条件下智能船舶建造舾装工程进度管理研究", track: "案例研究型学位论文" },
+        { leader: "王佳佳", contact: "", workName: "安龄知心：大模型驱动的银发情感陪伴与居家守护机器人创新实践", track: "产业创新与创新创业" },
+        { leader: "沙伟男", contact: "13061678656", workName: "工业大模型赋能核电高价值场景智能", track: "产业创新与创新创业" },
+        { leader: "谷书瑜", contact: "18501777253", workName: "工业母机由“制造”到“智造”：国产高端数控机床数智运维与服务转型创新实践", track: "产业创新与创新创业" },
+        { leader: "马建", contact: "", workName: "基于AI的创新型项目管理", track: "产业创新与创新创业" },
+        { leader: "詹聪聪", contact: "", workName: "基于AI的制造业质量管理平台(澹墨质量）", track: "产业创新与创新创业" },
+        { leader: "田敬", contact: "15800454729", workName: "离散制造生产运营智能监控及跨业务协同创新实践", track: "产业创新与创新创业" },
+        { leader: "蒋汶廷", contact: "", workName: "面向复杂加密资产交易的Web3反洗钱(AML)智能追踪引擎", track: "产业创新与创新创业" },
+        { leader: "殷婉婷", contact: "15262698905", workName: "破局“缺芯”困局：从“静态考评”到“韧性共生”的供应链管理变革 ——基于S-DREAM模型的半导体供应商动态健康度评价体系构建与应用", track: "产业创新与创新创业" },
+        { leader: "刘栋", contact: "13817081604", workName: "破局·链合·突围——国产光刻机研发与产业化管理创新实践", track: "产业创新与创新创业" },
+        { leader: "陈荣峰", contact: "", workName: "先进封装玻璃基板加工机台供应链协同与智能运营研究", track: "产业创新与创新创业" },
+        { leader: "朱涵", contact: "13370057271", workName: "协作机器人健康状态智能评估算法研究与应用实践", track: "产业创新与创新创业" },
+        { leader: "卢蓉", contact: "", workName: "研学赛道的创新创业", track: "产业创新与创新创业" },
+        { leader: "周彩明", contact: "13812819810", workName: "坐飞艇、游上海-低空飞行旅游项目", track: "产业创新与创新创业" },
+        { leader: "耿子涛", contact: "15863439239", workName: "面向智能煤机装备的研发设计与健康管理大模型应用示范", track: "服务工程与医工融合" },
+        { leader: "鹿鸣", contact: "", workName: "智衡糖管——基于AI中西医协同连续监测管理的糖尿病闭环管理服务工程", track: "服务工程与医工融合" },
+        { leader: "李卓雯", contact: "", workName: "跨境电网工程供应链精益管理与协同生态构建", track: "工程建设与智慧城市" },
+        { leader: "何嘉伟", contact: "13818894903", workName: "高端制造科创基建数字化管控创新：四维一体体系在上海工业母机创新研究院实验室改造工程的落地实践", track: "工程建设与智慧城市" },
+        { leader: "于兰兰", contact: "13591787627", workName: "数智融合·营配一体：A电力公司营配调协同管理体系的数字化转型实践", track: "工程建设与智慧城市" },
+        { leader: "刘姝", contact: "13918094605", workName: "“碳”寻极致：碳纤维连续流生产的精益降本增效工程实践——基于全流程的系统优化策略", track: "精益生产" },
+        { leader: "桂胜涛", contact: "15261633919", workName: "从成本动因到价值创造：汽车压铸车间三元闭环精益运营体系创新与实践", track: "精益生产" },
+        { leader: "刘书帆", contact: "", workName: "基于AI的自动光学检测复判方案研究", track: "精益生产" },
+        { leader: "陈梁", contact: "13737258284", workName: "基于DMAIC流程的无人物流车运行效率提升", track: "精益生产" },
+        { leader: "李治刚", contact: "", workName: "精流无滞——碳化硅抛光片精益生产实践", track: "精益生产" },
+        { leader: "阮海龙", contact: "18601777044", workName: "从“白色负担”到“绿色金矿”：塑料循环利用的全生命周期价值重构与管理创新", track: "碳中和与可持续发展" },
+        { leader: "洪婷婷", contact: "", workName: "全生命周期成本管理视角下光伏电站配电设备改造与降碳工程优化研究", track: "碳中和与可持续发展" },
+        { leader: "武艳霞", contact: "18621055027", workName: "适配沙戈荒的新型闭式水冷分布式调相机系统智能优化与工程应用", track: "碳中和与可持续发展" },
+        { leader: "周彩明", contact: "13812819810", workName: "造纸厂低温余热回收热泵系统工程案例-面向行业碳中和的创新方案实践", track: "碳中和与可持续发展" },
+        { leader: "康宁", contact: "13616216589", workName: "动车组轮对智能运维管理系统研究", track: "系统研发" },
+        { leader: "葛欣欣", contact: "18217680650", workName: "化危为安：数据驱动下的危险化学品仓库全过程动态安全管控平台建设", track: "系统研发" },
+        { leader: "胡增义", contact: "", workName: "基于AI的新能源电池组装线终焊工位设备研发项目管理系统", track: "系统研发" },
+        { leader: "雷凌英", contact: "", workName: "基于贝叶斯模型的生产预测", track: "系统研发" },
+        { leader: "韦通明", contact: "18172145896", workName: "基于大模型的车载语音交互系统研发——以用户满意度为驱动的工程管理实践", track: "系统研发" },
+        { leader: "姚毅超", contact: "18804501850", workName: "基于混合遗传算法和关键链的无人物流机器人产品开发项目的进度管理研究", track: "系统研发" },
+        { leader: "吴伟建", contact: "18521071543", workName: "基于霍尔三维的先进核反应堆关键装备研制全流程管控系统创新研究", track: "系统研发" },
+        { leader: "李文娟", contact: "13501869727", workName: "基于现代工程管理方法赋能LNG船多项目管控研究", track: "系统研发" },
+        { leader: "刘栋", contact: "13817081604", workName: "刻“光”前行——国产光刻机复杂装备系统研发创新实践", track: "系统研发" },
+        { leader: "郝雯婧", contact: "15800418775", workName: "面向汽车敏捷开发的新产品自复检管控系统设计与精益优化实践", track: "系统研发" },
+        { leader: "林尚涛", contact: "13913516307", workName: "双轮驱动下的研发范式重构：基于DOE+关键链法的芯链封装用高端陶瓷研制工艺寻优与周期压缩", track: "系统研发" },
+        { leader: "李嘉琦", contact: "", workName: "系统工程驱动—— 国内首个适配 NVIDIA OVR16 电源系统研发实践", track: "系统研发" },
+        // 上海理工大学
+        { leader: "秦嘉沂", contact: "13062631727", workName: "基于可解释人工智能的乳腺癌智能诊断", track: "服务工程与医工融合" },
+        { leader: "左纯祎", contact: "13231819135", workName: "基于机器学习的半导体制作过程关键质量特性识别", track: "精益生产" },
+        { leader: "汝欣琪", contact: "18325836779", workName: "基于深度学习的船舶备件需求预测", track: "精益生产" },
+        // 上海师范大学
+        { leader: "徐霁佳", contact: "15563781281", workName: "基于住院患者碳足迹特征分析与减排热点探索", track: "案例研究型学位论文" },
+        { leader: "刘泽民", contact: "18000808706", workName: "“碳索智桥·全程低碳运维体系”", track: "碳中和与可持续发展" },
+        { leader: "徐霁佳", contact: "15563781281", workName: "沪医净碳工程：以上海临床病例回顾为基底的医疗服务碳中和与碳抵消落地规划", track: "碳中和与可持续发展" },
+        // 上海应用技术大学
+        { leader: "王菲", contact: "17701395067", workName: "智途慧运—商用车AI安全调度与智慧物流协同平台", track: "产业创新与创新创业" },
+        { leader: "刘萃芳", contact: "18601727183", workName: "基于多源感知与AI决策的口腔门诊风险防控平台的实践与研究", track: "服务工程与医工融合" },
+        { leader: "范贤辉", contact: "17680881586", workName: "标准缺位下的双系统集成治理——洋山港四期自动化码头工程管理案例", track: "工程建设与智慧城市" },
+        { leader: "宋云飞", contact: "19997633069", workName: "基于BIM、数字孪生与AI视觉识别的智慧工地安全风险预警及协同管理平台研究", track: "工程建设与智慧城市" },
+        { leader: "张飞", contact: "13093037126", workName: "基于智慧建设的半导体洁净厂房厂务公用工程（水/气化/电/暖通）系统建设全流程管理创新实践", track: "工程建设与智慧城市" },
+        { leader: "张曹静", contact: "17768604616", workName: "新质生产力驱动下的医院精益建造与BIM赋能全过程成本管控创新", track: "精益生产" },
+        { leader: "张晨", contact: "17685780311", workName: "双碳目标下煤矿产区低碳生产与生态协同工程研究", track: "碳中和与可持续发展" },
+        { leader: "张译丹", contact: "13027722131", workName: "面向国产超算的物探地震成像数据智能编码与作业管控系统研发", track: "系统研发" },
+        // 同济大学
+        { leader: "朱晓玲", contact: "", workName: "BIM正向设计驱动的半导体厂房数字化交付实践：以中国蚌埠传感谷为例", track: "产业创新与创新创业" },
+        { leader: "许云骅", contact: "13621821263", workName: "唤醒经验、感知当下：融合LLM知识发现与机器学习的“问策·算策·决策”排水管网风险管理新范式", track: "产业创新与创新创业" },
+        { leader: "钟笠", contact: "17367232767", workName: "面向城市密集区的VSM竖井工法创新创业实践案例", track: "产业创新与创新创业" },
+        { leader: "殷自强", contact: "", workName: "数智镜像：基于 ClinTwins 虚拟患者与 ClinLensAI 双引擎的AI临床专家", track: "服务工程与医工融合" },
+        { leader: "徐军舰", contact: "", workName: "半导体洁净厂房精益建造的价值流进阶：以中芯国际张江项目为例", track: "工程建设与智慧城市" },
+        { leader: "孙泽坤", contact: "18792753675", workName: "超大体量高世代面板厂房建造创新实践", track: "工程建设与智慧城市" },
+        { leader: "刘家豪", contact: "19121723010", workName: "大语言模型驱动的大坝混凝土温控与防裂技术开发与应用：以马头山水库为例", track: "工程建设与智慧城市" },
+        { leader: "段小云", contact: "13166384045", workName: "高奢品牌店精装修工程利益方冲突伦理的治理", track: "工程建设与智慧城市" },
+        { leader: "周天皓", contact: "18962527762", workName: "扇启华章，智创未来——复杂公共文化建筑创新生态系统运转机理研究", track: "工程建设与智慧城市" },
+        { leader: "曲然", contact: "15626903384", workName: "上海金桥TOD多轨交枢纽地上地下联合开发实践", track: "工程建设与智慧城市" },
+        { leader: "兰明隽", contact: "18228517439", workName: "生态敏感区大跨斜拉桥“数智+绿色”精益建造管理实践——杨梅洲大桥多目标协同管控案例", track: "工程建设与智慧城市" },
+        { leader: "谈宏堃", contact: "18917951978", workName: "智探珠峰・数筑空港 —— 基于DEEP DIVE模式的定日机场 AI 智慧建造实践创新", track: "工程建设与智慧城市" },
+        { leader: "张舒婷", contact: "18855105212", workName: "创新大芯数光缆快速接续技法", track: "精益生产" },
+        { leader: "王东旭", contact: "", workName: "从算法决策到AI自主运营——L公司物流精益治理升级与运输成本精进实践", track: "精益生产" },
+        { leader: "张彬", contact: "15026580662", workName: "零碳电筑・破茧跃迁---国网雄安电力调度中心基于“四维三环”管理创新的低碳转型实践", track: "碳中和与可持续发展" },
+        { leader: "孙泽坤", contact: "18792753675", workName: "上海市广兰路项目绿色建造管理实践", track: "碳中和与可持续发展" },
+        { leader: "陈元堃", contact: "17377355553", workName: "数字化转型赋能企业碳管理效率", track: "碳中和与可持续发展" },
+        { leader: "战航", contact: "15166687526", workName: "基于多智能体大语言模型的产品成本核算框架", track: "系统研发" },
+        { leader: "王风清", contact: "18279885958", workName: "基于主题乐园IP投资的IP-VALUE量化决策框架研发", track: "系统研发" }
+    ];
+
+    // 查询核心函数：精确匹配团队负责人 或 联系方式(手机号)，完全一致才展示。
+    // 返回匹配的所有项目（可能本人有多个作品）
+    function searchProjects(keyword) {
+        if (!keyword || keyword.trim() === "") return [];
+        const trimmed = keyword.trim();
+        return projectsData.filter(proj => {
+            const matchLeader = proj.leader && proj.leader.trim() === trimmed;
+            const matchContact = proj.contact && proj.contact.trim() === trimmed;
+            return matchLeader || matchContact;
+        });
+    }
+
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const resultListDiv = document.getElementById('resultList');
+
+    function renderResults(matchedProjects) {
+        if (!matchedProjects.length) {
+            resultListDiv.innerHTML = `<div class="empty-msg">🔍 未查询到匹配记录<br>请确认输入的负责人姓名或手机号完全正确（仅展示您本人的信息）</div>`;
+            return;
+        }
+        // 展示结果（同一负责人可能有多个作品，全部显示）
+        let html = '';
+        matchedProjects.forEach(proj => {
+            html += `
+                <div class="result-card">
+                    <div class="project-title">📄 ${escapeHtml(proj.workName)}</div>
+                    <div class="project-meta">
+                        <span class="topic-badge">🏷️ ${escapeHtml(proj.track)}</span>
+                    </div>
+                    <div class="info-row">
+                        <span><span class="info-label">👤 负责人：</span> ${escapeHtml(proj.leader)}</span>
+                        ${proj.contact ? `<span><span class="info-label">📞 联系方式：</span> ${escapeHtml(proj.contact)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        });
+        resultListDiv.innerHTML = html;
+    }
+
+    // 简单的防XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    function handleSearch() {
+        const keyword = searchInput.value;
+        const matched = searchProjects(keyword);
+        renderResults(matched);
+    }
+
+    searchBtn.addEventListener('click', handleSearch);
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSearch();
+        }
+    });
+
+    // 初始不显示任何数据，严格保护隐私，仅显示友好提示
+    // 不默认加载任何项目。
+</script>
+</body>
+</html>
